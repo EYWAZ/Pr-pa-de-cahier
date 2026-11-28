@@ -39,6 +39,16 @@
   }
   a{color:inherit;text-decoration:none;}
 
+  /* Compte à rebours */
+  .countdown{
+    display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 10px;
+    padding:6px 16px; background:var(--bg-alt); border-bottom:1px solid var(--border);
+    font-size:12.5px; color:var(--text-muted); cursor:pointer; user-select:none;
+  }
+  .countdown:hover{background:var(--accent-soft);}
+  .cd-label{letter-spacing:.04em; text-transform:uppercase; font-size:11.5px; font-weight:600;}
+  .cd-value{font-variant-numeric:tabular-nums; font-weight:600; color:var(--accent);}
+
   /* Header */
   header.top{
     position:sticky; top:0; z-index:10;
@@ -224,6 +234,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
+
+<div class="countdown" id="countdown" role="timer" tabindex="0">
+  <span class="cd-label">Temps avant le concours</span>
+  <span class="cd-value" id="cdValue">…</span>
+</div>
 
 <header class="top">
   <div class="top-inner">
@@ -808,6 +823,46 @@ async function loadLiveManifest(){
 sortTreeNatural(MANIFEST);
 render();
 loadLiveManifest();
+/* ---------- compte à rebours ---------- */
+(function(){
+  // 19 avril 2027, 09:30 à La Réunion (UTC+4, pas d'heure d'été)
+  var TARGET = Date.parse('2027-04-19T09:30:00+04:00');
+  var box = document.getElementById('countdown');
+  var out = document.getElementById('cdValue');
+  if(!box || !out) return;
+
+  function fmt(tzone){
+    var o = {weekday:'long', day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'};
+    if(tzone) o.timeZone = tzone;
+    try{ return new Intl.DateTimeFormat('fr-FR', o).format(TARGET); }catch(e){ return new Date(TARGET).toString(); }
+  }
+  box.title = 'Échéance chez vous : ' + fmt() + '\nHeure de La Réunion (UTC+4) : ' + fmt('Indian/Reunion') + '\n(cliquer pour changer l\'affichage)';
+
+  var hoursMode = false;
+  try{ hoursMode = localStorage.getItem('cd-hours') === '1'; }catch(e){}
+  function toggle(){
+    hoursMode = !hoursMode;
+    try{ localStorage.setItem('cd-hours', hoursMode ? '1' : '0'); }catch(e){}
+    tick();
+  }
+  box.addEventListener('click', toggle);
+  box.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); }
+  });
+
+  var nf = new Intl.NumberFormat('fr-FR', {minimumFractionDigits:4, maximumFractionDigits:4});
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function tick(){
+    var diff = TARGET - Date.now();
+    if(diff <= 0){ out.textContent = "C'est l'heure !"; return; }
+    if(hoursMode){ out.textContent = nf.format(diff / 3600000) + ' h restantes'; return; }
+    var sec = Math.floor(diff / 1000);
+    out.textContent = Math.floor(sec / 86400) + ' j ' + pad(Math.floor(sec % 86400 / 3600)) + ' h '
+      + pad(Math.floor(sec % 3600 / 60)) + ' min ' + pad(sec % 60) + ' s';
+  }
+  tick();
+  setInterval(tick, 100);
+})();
 </script>
 </body>
 </html>
