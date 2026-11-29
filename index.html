@@ -48,6 +48,12 @@
   .countdown:hover{background:var(--accent-soft);}
   .cd-label{letter-spacing:.04em; text-transform:uppercase; font-size:11.5px; font-weight:600;}
   .cd-value{font-variant-numeric:tabular-nums; font-weight:600; color:var(--accent);}
+  .cd-open{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:22px; height:22px; border-radius:6px; color:var(--text-muted);
+  }
+  .cd-open:hover{background:var(--bg); color:var(--accent);}
+  .cd-open svg{width:14px; height:14px;}
 
   /* Header */
   header.top{
@@ -236,8 +242,11 @@
 <body>
 
 <div class="countdown" id="countdown" role="timer" tabindex="0">
-  <span class="cd-label">Temps avant les concours</span>
+  <span class="cd-label">Temps avant le concours</span>
   <span class="cd-value" id="cdValue">…</span>
+  <a class="cd-open" href="compte.html" title="Afficher le décompte en grand" aria-label="Afficher le décompte en grand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+  </a>
 </div>
 
 <header class="top">
@@ -845,8 +854,12 @@ loadLiveManifest();
     try{ localStorage.setItem('cd-hours', hoursMode ? '1' : '0'); }catch(e){}
     tick();
   }
-  box.addEventListener('click', toggle);
+  box.addEventListener('click', function(e){
+    if(e.target.closest('.cd-open')) return; // le bouton ouvre compte.html
+    toggle();
+  });
   box.addEventListener('keydown', function(e){
+    if(e.target !== box) return;
     if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); }
   });
 
